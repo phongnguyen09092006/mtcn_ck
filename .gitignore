@@ -1,0 +1,29 @@
+# Tài liệu môn học và kế hoạch nội bộ
+*.pdf
+*.docx
+*.doc
+bao-cao-doi-chieu-kien-thuc.md
+*_plan.md
+*-plan.md
+/web-on-thi/tests/test_release_security.py
+
+# Cấu hình riêng, khóa và dữ liệu cục bộ
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*
+*secret*
+*.sqlite
+*.db
+
+# Trình soạn thảo, hệ điều hành và tệp sinh tự động
+.vscode/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

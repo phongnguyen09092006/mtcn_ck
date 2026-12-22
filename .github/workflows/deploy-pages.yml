@@ -1,0 +1,57 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          persist-credentials: false
+      - name: Kiểm tra ngân hàng câu hỏi và giao diện
+        run: python3 web-on-thi/tests/test_expansion.py
+      - name: Kiểm tra logic ôn tập và thi thử
+        run: node --test web-on-thi/tests/test_logic.mjs
+      - uses: actions/configure-pages@v5
+      - name: Đóng gói riêng các tệp phục vụ trang web
+        shell: bash
+        run: |
+          cp --parents web-on-thi/.nojekyll web-on-thi/index.html \
+            web-on-thi/css/styles.css web-on-thi/js/questions.js \
+            web-on-thi/js/storage.js web-on-thi/js/quiz-engine.js \
+            web-on-thi/js/app.js "$GITHUB_WORKSPACE"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-on-thi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Triển khai lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
